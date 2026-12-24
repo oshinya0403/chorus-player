@@ -46,6 +46,8 @@ input[type=text]{background:#1e1e1e;color:#f2f2f2;border:1px solid #444;border-r
 <div class="row" style="margin-top:10px">
 <button id="loopBtn">🔁 ループ</button>
 <button id="shuffleBtn">🔀 シャッフル</button>
+<button id="fadeBtn">〰 フェード</button>
+<label>フェード秒 <input type="text" inputmode="decimal" id="fadeSec" class="time" value="1.5"></label>
 <label>音量 <input type="range" id="vol" min="0" max="100" value="90" style="vertical-align:middle"></label>
 </div>
 <div id="msg"></div>
@@ -92,8 +94,8 @@ function loadTracks(){
   return PRESET.slice();
 }
 function loadSettings(){
-  try{return Object.assign({loop:true,shuffle:false,vol:90},JSON.parse(localStorage.getItem("previewSettings")||"{}"));}
-  catch(e){return{loop:true,shuffle:false,vol:90};}
+  try{return Object.assign({loop:true,shuffle:false,vol:90,fade:true,fadeSec:1.5},JSON.parse(localStorage.getItem("previewSettings")||"{}"));}
+  catch(e){return{loop:true,shuffle:false,vol:90,fade:true,fadeSec:1.5};}
 }
 function save(){try{localStorage.setItem("previewTracks",JSON.stringify(tracks));localStorage.setItem("previewSettings",JSON.stringify(settings));}catch(e){}}
 function fmt(s){s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
@@ -113,7 +115,7 @@ function playTrack(idx){
   current=idx;
   const t=tracks[idx];
   audio.src=t.url;
-  audio.volume=settings.vol/100;
+  audio.volume=settings.fade?0:settings.vol/100;
   audio.currentTime=t.start||0;
   audio.play().catch(()=>setMsg("再生できませんでした。もう一度再生ボタンを押してください"));
   updateNow();renderList();
@@ -151,6 +153,16 @@ audio.ontimeupdate=()=>{
   const end=Math.min(t.end||30,audio.duration||30);
   const len=Math.max(1,end-(t.start||0));
   const into=Math.min(len,Math.max(0,audio.currentTime-(t.start||0)));
+  if(settings.fade){
+    const fs=Math.max(0.1,settings.fadeSec||1.5);
+    const remain=end-audio.currentTime;
+    let k=1;
+    if(into<fs)k=Math.min(k,into/fs);
+    if(remain<fs)k=Math.min(k,Math.max(0,remain/fs));
+    audio.volume=(settings.vol/100)*k;
+  }else{
+    audio.volume=settings.vol/100;
+  }
   $("progress").value=into/len*100;
   $("posLabel").textContent=fmt(into)+" / "+fmt(len);
   if(!audio.paused&&audio.currentTime>=end-0.15)nextTrack();
@@ -164,10 +176,14 @@ $("progress").oninput=e=>{
 function syncButtons(){
   $("loopBtn").classList.toggle("on",settings.loop);
   $("shuffleBtn").classList.toggle("on",settings.shuffle);
+  $("fadeBtn").classList.toggle("on",settings.fade);
+  $("fadeSec").value=settings.fadeSec;
   $("vol").value=settings.vol;
 }
 $("loopBtn").onclick=()=>{settings.loop=!settings.loop;save();syncButtons();};
 $("shuffleBtn").onclick=()=>{settings.shuffle=!settings.shuffle;save();syncButtons();buildOrder(current>=0?current:null);};
+$("fadeBtn").onclick=()=>{settings.fade=!settings.fade;save();syncButtons();};
+$("fadeSec").onchange=e=>{const v=parseFloat(e.target.value);if(!isNaN(v))settings.fadeSec=Math.max(0.1,Math.min(10,v));save();syncButtons();};
 $("vol").oninput=e=>{settings.vol=+e.target.value;audio.volume=settings.vol/100;save();};
 function updateNow(){
   if(current>=0&&tracks[current]){
