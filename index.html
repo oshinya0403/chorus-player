@@ -117,6 +117,7 @@ function playTrack(idx){
   audio.src=t.url;
   audio.volume=settings.fade?0:settings.vol/100;
   audio.currentTime=t.start||0;
+  retryCount=0;
   audio.play().catch(()=>setMsg("再生できませんでした。もう一度再生ボタンを押してください"));
   updateNow();renderList();
 }
@@ -147,6 +148,12 @@ $("prevBtn").onclick=()=>{if(!order.length)buildOrder(current>=0?current:0);prev
 audio.onplay=()=>{$("playBtn").textContent="⏸";};
 audio.onpause=()=>{$("playBtn").textContent="▶";};
 audio.onended=()=>nextTrack();
+let retryCount=0;
+audio.onerror=()=>{
+  if(current<0)return;
+  if(retryCount<2){retryCount++;setTimeout(()=>{audio.load();audio.play().catch(()=>{});},800);}
+  else{retryCount=0;setMsg("「"+tracks[current].title+"」を再生できませんでした。次の曲へ進みます");nextTrack();}
+};
 audio.ontimeupdate=()=>{
   if(current<0)return;
   const t=tracks[current];
@@ -233,34 +240,43 @@ function trackAction(i,act){
     tracks.splice(i,1);save();renderList();
   }
 }
-$("searchBtn").onclick=()=>{
+function showResults(data){
+  const box=$("results");box.innerHTML="";
+  const items=(data.results||[]).filter(r=>r.previewUrl).slice(0,10);
+  if(!items.length){setMsg("試聴できる曲が見つかりませんでした");return;}
+  setMsg("");
+  items.forEach(r=>{
+    const div=document.createElement("div");
+    div.className="result";
+    div.innerHTML='<div class="title">'+esc(r.trackName)+'</div><div class="small">'+esc(r.artistName)+'</div>';
+    const btn=document.createElement("button");
+    btn.textContent="追加";btn.className="on";btn.style.marginTop="8px";
+    btn.onclick=()=>{
+      tracks.push({title:r.trackName,artist:r.artistName,url:r.previewUrl,art:r.artworkUrl100||"",start:0,end:30});
+      save();renderList();setMsg("「"+r.trackName+"」を追加しました");
+    };
+    div.appendChild(btn);box.appendChild(div);
+  });
+}
+$("searchBtn").onclick=async()=>{
   const q=$("searchInput").value.trim();
   if(!q){setMsg("曲名やアーティスト名を入力してください");return;}
   setMsg("検索中…");
+  const base="https://itunes.apple.com/search?term="+encodeURIComponent(q)+"&country=JP&media=music&entity=song&limit=20";
+  try{
+    const res=await fetch(base);
+    if(!res.ok)throw new Error("HTTP "+res.status);
+    showResults(await res.json());
+    return;
+  }catch(e){}
+  // fallback: JSONP
   const cb="itunesCb"+Date.now();
-  window[cb]=data=>{
-    delete window[cb];
-    const box=$("results");box.innerHTML="";
-    const items=(data.results||[]).filter(r=>r.previewUrl).slice(0,10);
-    if(!items.length){setMsg("試聴できる曲が見つかりませんでした");return;}
-    setMsg("");
-    items.forEach(r=>{
-      const div=document.createElement("div");
-      div.className="result";
-      div.innerHTML='<div class="title">'+esc(r.trackName)+'</div><div class="small">'+esc(r.artistName)+'</div>';
-      const btn=document.createElement("button");
-      btn.textContent="追加";btn.className="on";btn.style.marginTop="8px";
-      btn.onclick=()=>{
-        tracks.push({title:r.trackName,artist:r.artistName,url:r.previewUrl,art:r.artworkUrl100||"",start:0,end:30});
-        save();renderList();setMsg("「"+r.trackName+"」を追加しました");
-      };
-      div.appendChild(btn);box.appendChild(div);
-    });
-  };
-  const s=document.createElement("script");
-  s.src="https://itunes.apple.com/search?term="+encodeURIComponent(q)+"&country=JP&media=music&entity=song&limit=20&callback="+cb;
-  s.onerror=()=>setMsg("検索できませんでした。通信環境を確認してください");
-  document.head.appendChild(s);
+  const timer=setTimeout(()=>{delete window[cb];setMsg("検索できませんでした。少し待ってからもう一度試してください");},12000);
+  window[cb]=data=>{clearTimeout(timer);delete window[cb];showResults(data);};
+  const sc=document.createElement("script");
+  sc.src=base+"&callback="+cb;
+  sc.onerror=()=>{clearTimeout(timer);delete window[cb];setMsg("検索できませんでした。少し待ってからもう一度試してください");};
+  document.head.appendChild(sc);
 };
 $("shareBtn").onclick=async()=>{
   const encoded=btoa(unescape(encodeURIComponent(JSON.stringify(tracks)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
