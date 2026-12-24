@@ -3,400 +3,256 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>YouTubeサビ連続再生プレイヤー</title>
+<title>サビ連続再生プレイヤー（試聴版）</title>
 <style>
-  *{box-sizing:border-box}
-  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;background:#121212;color:#f2f2f2}
-  main{max-width:640px;margin:0 auto;padding:12px 12px 48px}
-  h1{font-size:18px;margin:4px 0 10px}
-  #playerWrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
-  #playerWrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-  .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .now{margin:10px 0 2px;font-weight:700;font-size:16px}
-  .sub{color:#aaa;font-size:13px}
-  button{background:#2a2a2a;color:#f2f2f2;border:1px solid #444;border-radius:999px;padding:9px 14px;font-size:14px;cursor:pointer}
-  button.on{background:#f5b301;color:#111;border-color:#f5b301;font-weight:700}
-  #playBtn{background:#e62117;border-color:#e62117;color:#fff;width:64px;height:64px;border-radius:50%;font-size:24px}
-  .controls{justify-content:center;margin:12px 0}
-  .controls button{min-width:52px;height:52px;border-radius:50%;font-size:18px}
-  #status{font-size:12px;color:#999;margin:8px 0;word-break:break-all}
-  #progress{width:100%}
-  input[type=text],input[type=url]{background:#1e1e1e;color:#f2f2f2;border:1px solid #444;border-radius:10px;padding:10px;font-size:16px}
-  #urlInput{flex:1;min-width:200px}
-  .card{background:#1c1c1c;border:1px solid #333;border-radius:14px;padding:12px;margin:10px 0}
-  .card.playing{border-color:#e62117}
-  .thumb{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#000}
-  .title{font-weight:700;font-size:14px}
-  .time{width:76px;text-align:center}
-  .small{font-size:12px;color:#aaa}
-  .trackBtns button{padding:7px 10px;font-size:13px}
-  label{font-size:13px;color:#ccc}
-  #msg{color:#f5b301;font-size:13px;min-height:18px;margin:6px 0}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;background:#121212;color:#f2f2f2}
+main{max-width:640px;margin:0 auto;padding:12px 12px 48px}
+h1{font-size:18px;margin:4px 0 10px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.now{margin:10px 0 2px;font-weight:700;font-size:16px}
+.sub{color:#aaa;font-size:13px}
+button{background:#2a2a2a;color:#f2f2f2;border:1px solid #444;border-radius:999px;padding:9px 14px;font-size:14px;cursor:pointer}
+button.on{background:#f5b301;color:#111;border-color:#f5b301;font-weight:700}
+#playBtn{background:#e62117;border-color:#e62117;color:#fff;width:64px;height:64px;border-radius:50%;font-size:24px}
+.controls{justify-content:center;margin:12px 0}
+.controls button{min-width:52px;height:52px;border-radius:50%;font-size:18px}
+#progress{width:100%}
+input[type=text]{background:#1e1e1e;color:#f2f2f2;border:1px solid #444;border-radius:10px;padding:10px;font-size:16px}
+#searchInput{flex:1;min-width:200px}
+.card{background:#1c1c1c;border:1px solid #333;border-radius:14px;padding:12px;margin:10px 0}
+.card.playing{border-color:#e62117}
+.thumb{width:72px;height:72px;object-fit:cover;border-radius:8px;background:#000}
+.title{font-weight:700;font-size:14px}
+.time{width:64px;text-align:center}
+.small{font-size:12px;color:#aaa}
+#msg{color:#f5b301;font-size:13px;min-height:18px;margin:6px 0}
+.result{padding:10px;border:1px solid #333;border-radius:10px;margin:8px 0;background:#1a1a1a}
 </style>
 </head>
 <body>
-
 <main>
-  <h1>YouTubeサビ連続再生プレイヤー</h1>
-  <div id="playerWrap"><div id="player"></div></div>
-  <div class="now" id="nowTitle">曲を選んで再生してください</div>
-  <div class="sub" id="nowSub"></div>
-  <div class="row controls">
-    <button id="prevBtn" aria-label="前の曲">⏮</button>
-    <button id="playBtn" aria-label="再生／一時停止">▶</button>
-    <button id="nextBtn" aria-label="次の曲">⏭</button>
-  </div>
-  <input type="range" id="progress" min="0" max="100" value="0" step="0.1">
-  <div class="row" style="justify-content:space-between">
-    <span class="small" id="posLabel">サビ内 0:00 / 0:00</span>
-    <span class="small" id="vidLabel"></span>
-  </div>
-  <div class="row" style="margin-top:10px">
-    <button id="loopBtn">🔁 ループ</button>
-    <button id="shuffleBtn">🔀 シャッフル</button>
-    <button id="fadeBtn">〰 フェード</button>
-    <label>音量 <input type="range" id="vol" min="0" max="100" value="80" style="vertical-align:middle"></label>
-  </div>
-  <div id="status">プレイヤー状態：準備中…</div>
-  <div id="msg"></div>
+<h1>サビ連続再生プレイヤー（試聴版）</h1>
+<p class="small">Appleの公式試聴プレビュー（約30秒、たいていサビ付近）を次々に流します。広告は入りません。</p>
+<div class="now" id="nowTitle">曲を選んで再生してください</div>
+<div class="sub" id="nowSub"></div>
+<div class="row controls">
+<button id="prevBtn">⏮</button>
+<button id="playBtn">▶</button>
+<button id="nextBtn">⏭</button>
+</div>
+<input type="range" id="progress" min="0" max="100" value="0" step="0.1">
+<div class="row" style="justify-content:space-between"><span class="small" id="posLabel">0:00 / 0:30</span></div>
+<div class="row" style="margin-top:10px">
+<button id="loopBtn">🔁 ループ</button>
+<button id="shuffleBtn">🔀 シャッフル</button>
+<label>音量 <input type="range" id="vol" min="0" max="100" value="90" style="vertical-align:middle"></label>
+</div>
+<div id="msg"></div>
 
-  <div class="card">
-    <div class="title">曲を追加</div>
-    <p class="small">YouTubeのURLを貼ってください。追加したらプレビューしながら「開始」「終了」ボタンでサビ区間を記録できます。時刻は「112」で1:12のように、コロンなしでも入力できます。</p>
-    <div class="row">
-      <input type="url" id="urlInput" placeholder="https://www.youtube.com/watch?v=...">
-      <button id="addBtn" class="on">追加</button>
-    </div>
-  </div>
+<div class="card">
+<div class="title">曲を追加</div>
+<p class="small">曲名やアーティスト名で検索して、試聴プレビューがある曲を追加できます。</p>
+<div class="row">
+<input type="text" id="searchInput" placeholder="例：ライラック Mrs. GREEN APPLE">
+<button id="searchBtn" class="on">検索</button>
+</div>
+<div id="results"></div>
+</div>
 
-  <div class="row" style="justify-content:space-between;margin-top:16px">
-    <div class="title" id="listTitle">プレイリスト</div>
-    <button id="shareBtn">プレイリスト付きリンクをコピー</button>
-  </div>
-  <div id="list"></div>
-  <p class="small">このページはSafariなどのブラウザで開いて使ってください。プレイリストはこの端末のSafariに保存されます。奥さんなど他の端末に渡すときは「プレイリスト付きリンクをコピー」で送ってください。</p>
+<div class="row" style="justify-content:space-between;margin-top:16px">
+<div class="title" id="listTitle">プレイリスト</div>
+<button id="shareBtn">プレイリスト付きリンクをコピー</button>
+</div>
+<div id="list"></div>
+<p class="small">プレイリストはこの端末のブラウザに保存されます。試聴部分の開始・終了（秒）を変えると、流す範囲を調整できます。</p>
 </main>
-
-
+<audio id="audio" preload="auto"></audio>
 <script>
 "use strict";
-const $ = id => document.getElementById(id);
-const PRESET = [
-{id:"QjrkrVmC-8M",title:"Mrs. GREEN APPLE「ライラック」Official Music Video",artist:"Mrs. GREEN APPLE",start:72,end:82},
-{id:"KsHKaP50FBE",title:"EBiDAN(恵比寿学園男子部) 「Yes! 東京」 MUSIC VIDEO",artist:"EBiDAN",start:67,end:92},
-{id:"2I25AFSBm2g",title:"サカナクション / 夜の踊り子　-Music Video-",artist:"サカナクション sakanaction",start:182,end:212},
-{id:"ufc54RdoitM",title:"Snow Man 'カリスマックス' Music Video",artist:"Snow Man",start:44,end:57},
-{id:"qag4ewos4TE",title:"WANIMA - ともに (OFFICIAL VIDEO)",artist:"pizzaofdeathofficial",start:68,end:102}
+const $=id=>document.getElementById(id);
+const PRESET=[
+{title:"ライラック",artist:"Mrs. GREEN APPLE",url:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0a/c4/5d/0ac45d4d-62ad-9609-4528-78c849392f49/mzaf_15781851599354670952.plus.aac.p.m4a",art:"",start:0,end:30},
+{title:"Yes! 東京",artist:"EBiDAN",url:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/8a/c2/23/8ac223a1-3373-396e-526e-f59a745bcd92/mzaf_6153792944944909296.plus.aac.p.m4a",art:"",start:0,end:30},
+{title:"夜の踊り子",artist:"サカナクション",url:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/16/29/29/162929eb-713d-6759-0706-86f3b991b038/mzaf_3860189704826253001.plus.aac.p.m4a",art:"",start:0,end:30},
+{title:"カリスマックス",artist:"Snow Man",url:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/3a/25/a1/3a25a18a-a0b0-ed7c-ab6f-41bfade43e59/mzaf_535155992320896176.plus.aac.p.m4a",art:"",start:0,end:30},
+{title:"ともに",artist:"WANIMA",url:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/17/25/df/1725df68-602a-1a9c-0e23-0fc4a8e44435/mzaf_11760469224648829264.plus.aac.p.m4a",art:"",start:0,end:30}
 ];
-let tracks = loadTracks();
-let settings = loadSettings();
-let player = null, playerReady = false;
-let current = -1;          // index into tracks
-let mode = "idle";         // idle | chorus | preview
-let playing = false;
-let order = [];            // playback order of indices
-let orderPos = 0;
-let fadeTimer = null;
-
+let tracks=loadTracks(), settings=loadSettings();
+let current=-1, order=[], orderPos=0;
+const audio=$("audio");
 function loadTracks(){
   try{
     if(location.hash.startsWith("#p=")){
-      const data = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3).replace(/-/g,"+").replace(/_/g,"/")))));
-      if(Array.isArray(data) && data.length) return data;
+      const d=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3).replace(/-/g,"+").replace(/_/g,"/")))));
+      if(Array.isArray(d)&&d.length)return d;
     }
   }catch(e){}
-  try{
-    const raw = localStorage.getItem("chorusTracks");
-    if(raw){ const d = JSON.parse(raw); if(Array.isArray(d)) return d; }
-  }catch(e){}
+  try{const d=JSON.parse(localStorage.getItem("previewTracks")||"null");if(Array.isArray(d))return d;}catch(e){}
   return PRESET.slice();
 }
 function loadSettings(){
-  try{ return Object.assign({loop:false,shuffle:false,fade:true,vol:80}, JSON.parse(localStorage.getItem("chorusSettings")||"{}")); }
-  catch(e){ return {loop:false,shuffle:false,fade:true,vol:80}; }
+  try{return Object.assign({loop:true,shuffle:false,vol:90},JSON.parse(localStorage.getItem("previewSettings")||"{}"));}
+  catch(e){return{loop:true,shuffle:false,vol:90};}
 }
-function save(){
-  try{
-    localStorage.setItem("chorusTracks", JSON.stringify(tracks));
-    localStorage.setItem("chorusSettings", JSON.stringify(settings));
-  }catch(e){}
-}
-function fmt(s){
-  if(s==null || !isFinite(s)) return "--:--";
-  s = Math.max(0, Math.round(s));
-  return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");
-}
-function parseTime(str){
-  if(str==null) return null;
-  str = String(str).trim();
-  if(!str) return null;
-  if(str.includes(":")){
-    const p = str.split(":").map(x=>parseInt(x,10));
-    if(p.some(isNaN)) return null;
-    return p.reduce((a,b)=>a*60+b,0);
-  }
-  if(str.includes(".")){
-    const [m,s] = str.split(".");
-    const mm = parseInt(m,10), ss = parseInt((s+"0").slice(0,2),10);
-    if(isNaN(mm)||isNaN(ss)) return null;
-    return mm*60+ss;
-  }
-  const n = parseInt(str,10);
-  if(isNaN(n)) return null;
-  if(n >= 100) return Math.floor(n/100)*60 + (n%100);   // 112 -> 1:12
-  return n;                                              // 72 -> 1:12
-}
-function videoIdFromUrl(url){
-  try{
-    const u = new URL(url.trim());
-    if(u.hostname.includes("youtu.be")) return u.pathname.slice(1).split("/")[0];
-    if(u.searchParams.get("v")) return u.searchParams.get("v");
-    const m = u.pathname.match(/\/(shorts|embed|live)\/([\w-]{6,})/);
-    if(m) return m[2];
-  }catch(e){}
-  const m = String(url).match(/[\w-]{11}/);
-  return m ? m[0] : null;
-}
-function setStatus(t){ $("status").textContent = "プレイヤー状態：" + t + "（origin: " + location.origin + "）"; }
-function setMsg(t){ $("msg").textContent = t || ""; }
-
-/* ---------- YouTube IFrame API ---------- */
-const tag = document.createElement("script");
-tag.src = "https://www.youtube.com/iframe_api";
-document.head.appendChild(tag);
-window.onYouTubeIframeAPIReady = function(){
-  player = new YT.Player("player", {
-    width:"100%", height:"100%",
-    videoId: tracks.length ? tracks[0].id : "QjrkrVmC-8M",
-    playerVars:{ playsinline:1, rel:0, origin: location.origin },
-    events:{
-      onReady: e => {
-        playerReady = true;
-        e.target.setVolume(settings.vol);
-        setStatus("準備完了。再生ボタンを押してください");
-      },
-      onStateChange: e => {
-        if(e.data === YT.PlayerState.PLAYING){ playing = true; $("playBtn").textContent = "⏸"; }
-        if(e.data === YT.PlayerState.PAUSED){ playing = false; $("playBtn").textContent = "▶"; }
-        if(e.data === YT.PlayerState.ENDED && mode === "chorus"){ nextTrack(); }
-      },
-      onError: e => {
-        setStatus("エラー " + e.data + "（この動画は埋め込み再生できない可能性があります）");
-        if(mode === "chorus") setTimeout(nextTrack, 1200);
-      }
-    }
-  });
-};
-setTimeout(()=>{ if(!playerReady) setStatus("準備が完了していません。通信環境を確認してページを再読み込みしてください"); }, 12000);
-
-/* ---------- playback ---------- */
+function save(){try{localStorage.setItem("previewTracks",JSON.stringify(tracks));localStorage.setItem("previewSettings",JSON.stringify(settings));}catch(e){}}
+function fmt(s){s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function setMsg(t){$("msg").textContent=t||"";}
 function buildOrder(startIdx){
-  order = tracks.map((_,i)=>i);
+  order=tracks.map((_,i)=>i);
   if(settings.shuffle){
-    for(let i=order.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [order[i],order[j]]=[order[j],order[i]]; }
-    if(startIdx!=null){ order = [startIdx].concat(order.filter(i=>i!==startIdx)); }
+    for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+    if(startIdx!=null)order=[startIdx].concat(order.filter(i=>i!==startIdx));
   }
-  orderPos = startIdx!=null ? order.indexOf(startIdx) : 0;
-  if(orderPos < 0) orderPos = 0;
+  orderPos=startIdx!=null?order.indexOf(startIdx):0;
+  if(orderPos<0)orderPos=0;
 }
-function playChorus(idx){
-  if(!tracks.length){ setMsg("曲がありません。URLを追加してください"); return; }
-  if(!playerReady){ setMsg("プレイヤーの準備中です。少し待ってからもう一度押してください"); return; }
-  current = idx; mode = "chorus";
-  const t = tracks[idx];
-  player.loadVideoById({videoId:t.id, startSeconds:t.start, endSeconds:t.end});
-  player.setVolume(settings.fade ? Math.min(20,settings.vol) : settings.vol);
-  player.playVideo();
-  if(settings.fade) rampVolume(settings.vol, 1500);
-  updateNow(); renderList();
-}
-function rampVolume(to, ms){
-  clearInterval(fadeTimer);
-  if(!playerReady) return;
-  const from = player.getVolume ? player.getVolume() : to;
-  const t0 = Date.now();
-  fadeTimer = setInterval(()=>{
-    const k = Math.min(1,(Date.now()-t0)/ms);
-    try{ player.setVolume(Math.round(from + (to-from)*k)); }catch(e){}
-    if(k>=1) clearInterval(fadeTimer);
-  }, 80);
+function playTrack(idx){
+  if(!tracks.length){setMsg("曲がありません");return;}
+  current=idx;
+  const t=tracks[idx];
+  audio.src=t.url;
+  audio.volume=settings.vol/100;
+  audio.currentTime=t.start||0;
+  audio.play().catch(()=>setMsg("再生できませんでした。もう一度再生ボタンを押してください"));
+  updateNow();renderList();
 }
 function nextTrack(){
-  if(!order.length) buildOrder(current>=0?current:0);
+  if(!order.length)buildOrder(current>=0?current:0);
   orderPos++;
-  if(orderPos >= order.length){
-    if(settings.loop){ buildOrder(null); orderPos = 0; }
-    else { stopAll(); setMsg("最後の曲まで再生しました"); return; }
+  if(orderPos>=order.length){
+    if(settings.loop){buildOrder(null);orderPos=0;}
+    else{audio.pause();$("playBtn").textContent="▶";setMsg("最後の曲まで再生しました");return;}
   }
-  playChorus(order[orderPos]);
+  playTrack(order[orderPos]);
 }
 function prevTrack(){
-  if(!order.length) buildOrder(current>=0?current:0);
-  orderPos = Math.max(0, orderPos-1);
-  playChorus(order[orderPos]);
+  if(!order.length)buildOrder(current>=0?current:0);
+  orderPos=Math.max(0,orderPos-1);
+  playTrack(order[orderPos]);
 }
-function stopAll(){
-  mode = "idle"; playing = false;
-  if(playerReady) player.pauseVideo();
-  $("playBtn").textContent = "▶";
-  updateNow(); renderList();
-}
-$("playBtn").onclick = () => {
-  if(!tracks.length){ setMsg("曲がありません。URLを追加してください"); return; }
-  if(mode === "chorus" && playerReady){
-    if(playing) player.pauseVideo(); else player.playVideo();
+$("playBtn").onclick=()=>{
+  if(!tracks.length){setMsg("曲がありません");return;}
+  if(current>=0&&audio.src){
+    if(audio.paused)audio.play();else audio.pause();
     return;
   }
-  buildOrder(current>=0?current:0);
-  playChorus(order[orderPos]);
+  buildOrder(0);playTrack(order[orderPos]);
 };
-$("nextBtn").onclick = () => { if(mode!=="chorus"){ buildOrder(current>=0?current:0); } nextTrack(); };
-$("prevBtn").onclick = () => { if(mode!=="chorus"){ buildOrder(current>=0?current:0); } prevTrack(); };
-$("progress").oninput = e => {
-  if(current<0 || !playerReady) return;
-  const t = tracks[current];
-  const pos = t.start + (t.end-t.start) * (e.target.value/100);
-  player.seekTo(pos, true);
+$("nextBtn").onclick=()=>{if(!order.length)buildOrder(current>=0?current:0);nextTrack();};
+$("prevBtn").onclick=()=>{if(!order.length)buildOrder(current>=0?current:0);prevTrack();};
+audio.onplay=()=>{$("playBtn").textContent="⏸";};
+audio.onpause=()=>{$("playBtn").textContent="▶";};
+audio.onended=()=>nextTrack();
+audio.ontimeupdate=()=>{
+  if(current<0)return;
+  const t=tracks[current];
+  const end=Math.min(t.end||30,audio.duration||30);
+  const len=Math.max(1,end-(t.start||0));
+  const into=Math.min(len,Math.max(0,audio.currentTime-(t.start||0)));
+  $("progress").value=into/len*100;
+  $("posLabel").textContent=fmt(into)+" / "+fmt(len);
+  if(!audio.paused&&audio.currentTime>=end-0.15)nextTrack();
 };
-
-/* progress + chorus end watcher */
-setInterval(()=>{
-  if(!playerReady || current<0) return;
-  let pos = null, dur = null;
-  try{ pos = player.getCurrentTime(); dur = player.getDuration(); }catch(e){}
-  if(pos==null) return;
-  const t = tracks[current];
-  if(mode === "chorus"){
-    const len = Math.max(1, t.end - t.start);
-    const into = Math.min(len, Math.max(0, pos - t.start));
-    $("progress").value = into/len*100;
-    $("posLabel").textContent = "サビ内 " + fmt(into) + " / " + fmt(len);
-    if(settings.fade && playing && t.end - pos < 1.6 && t.end - pos > 0) rampVolume(10, 1400);
-    if(playing && pos >= t.end - 0.15) nextTrack();
-  }
-  $("vidLabel").textContent = "動画 " + fmt(pos) + " / " + fmt(dur);
-}, 300);
-
-/* ---------- settings ---------- */
-function syncSettingButtons(){
-  $("loopBtn").classList.toggle("on", settings.loop);
-  $("shuffleBtn").classList.toggle("on", settings.shuffle);
-  $("fadeBtn").classList.toggle("on", settings.fade);
-  $("vol").value = settings.vol;
+$("progress").oninput=e=>{
+  if(current<0)return;
+  const t=tracks[current];
+  const end=Math.min(t.end||30,audio.duration||30);
+  audio.currentTime=(t.start||0)+(end-(t.start||0))*(e.target.value/100);
+};
+function syncButtons(){
+  $("loopBtn").classList.toggle("on",settings.loop);
+  $("shuffleBtn").classList.toggle("on",settings.shuffle);
+  $("vol").value=settings.vol;
 }
-$("loopBtn").onclick = ()=>{ settings.loop=!settings.loop; save(); syncSettingButtons(); };
-$("shuffleBtn").onclick = ()=>{ settings.shuffle=!settings.shuffle; save(); syncSettingButtons(); buildOrder(current>=0?current:null); };
-$("fadeBtn").onclick = ()=>{ settings.fade=!settings.fade; save(); syncSettingButtons(); };
-$("vol").oninput = e => { settings.vol = +e.target.value; save(); if(playerReady) player.setVolume(settings.vol); };
-
-/* ---------- list UI ---------- */
+$("loopBtn").onclick=()=>{settings.loop=!settings.loop;save();syncButtons();};
+$("shuffleBtn").onclick=()=>{settings.shuffle=!settings.shuffle;save();syncButtons();buildOrder(current>=0?current:null);};
+$("vol").oninput=e=>{settings.vol=+e.target.value;audio.volume=settings.vol/100;save();};
 function updateNow(){
-  if(current>=0 && tracks[current]){
-    const t = tracks[current];
-    $("nowTitle").textContent = (mode==="preview"?"プレビュー中：":"サビ連続再生：") + t.title;
-    $("nowSub").textContent = (t.artist||"") + "　サビ " + fmt(t.start) + " 〜 " + fmt(t.end) + "　" + (current+1) + " / " + tracks.length + "曲目";
-  } else {
-    $("nowTitle").textContent = "曲を選んで再生してください";
-    $("nowSub").textContent = "";
-  }
+  if(current>=0&&tracks[current]){
+    const t=tracks[current];
+    $("nowTitle").textContent=t.title;
+    $("nowSub").textContent=(t.artist||"")+"　試聴 "+fmt(t.start||0)+"〜"+fmt(t.end||30)+"　"+(current+1)+" / "+tracks.length+"曲目";
+  }else{$("nowTitle").textContent="曲を選んで再生してください";$("nowSub").textContent="";}
 }
 function renderList(){
-  $("listTitle").textContent = "プレイリスト（" + tracks.length + "曲）";
-  const list = $("list"); list.innerHTML = "";
+  $("listTitle").textContent="プレイリスト（"+tracks.length+"曲）";
+  const list=$("list");list.innerHTML="";
   tracks.forEach((t,i)=>{
-    const card = document.createElement("div");
-    card.className = "card" + (i===current && mode!=="idle" ? " playing" : "");
-    card.innerHTML =
-      '<div class="row" style="align-items:flex-start">' +
-        '<img class="thumb" src="https://i.ytimg.com/vi/' + t.id + '/hqdefault.jpg" alt="">' +
-        '<div style="flex:1;min-width:180px"><div class="title">' + (i+1) + '. ' + escapeHtml(t.title) + '</div>' +
-        '<div class="small">' + escapeHtml(t.artist||"") + '　サビ ' + fmt(t.start) + '〜' + fmt(t.end) + '（' + fmt(t.end-t.start) + '）</div></div>' +
-      '</div>' +
-      '<div class="row trackBtns" style="margin-top:10px">' +
-        '<button data-act="play">▶ ここから再生</button>' +
-        '<button data-act="preview">プレビュー</button>' +
-        '<button data-act="up">↑</button><button data-act="down">↓</button>' +
-        '<button data-act="del">削除</button>' +
-      '</div>' +
-      '<div class="row" style="margin-top:10px">' +
-        '<label>サビ開始 <input type="text" inputmode="numeric" class="time" data-f="start" value="' + fmt(t.start) + '"></label>' +
-        '<button data-act="setStart">現在の位置を開始に</button>' +
-        '<label>終了 <input type="text" inputmode="numeric" class="time" data-f="end" value="' + fmt(t.end) + '"></label>' +
-        '<button data-act="setEnd">現在の位置を終了に</button>' +
+    const card=document.createElement("div");
+    card.className="card"+(i===current?" playing":"");
+    card.innerHTML=
+      '<div class="row" style="align-items:flex-start">'+
+      (t.art?'<img class="thumb" src="'+esc(t.art)+'" alt="">':'')+
+      '<div style="flex:1;min-width:180px"><div class="title">'+(i+1)+'. '+esc(t.title)+'</div>'+
+      '<div class="small">'+esc(t.artist||"")+'　試聴 '+fmt(t.start||0)+'〜'+fmt(t.end||30)+'</div></div></div>'+
+      '<div class="row" style="margin-top:10px">'+
+      '<button data-act="play">▶ ここから再生</button>'+
+      '<button data-act="up">↑</button><button data-act="down">↓</button>'+
+      '<button data-act="del">削除</button></div>'+
+      '<div class="row" style="margin-top:10px">'+
+      '<label>開始（秒） <input type="text" inputmode="numeric" class="time" data-f="start" value="'+(t.start||0)+'"></label>'+
+      '<label>終了（秒） <input type="text" inputmode="numeric" class="time" data-f="end" value="'+(t.end||30)+'"></label>'+
       '</div>';
-    card.querySelectorAll("button").forEach(b=>{
-      b.onclick = ()=>trackAction(i, b.dataset.act);
-    });
+    card.querySelectorAll("button").forEach(b=>{b.onclick=()=>trackAction(i,b.dataset.act);});
     card.querySelectorAll("input.time").forEach(inp=>{
-      inp.onchange = ()=>{
-        const v = parseTime(inp.value);
-        if(v==null){ inp.value = fmt(t[inp.dataset.f]); return; }
-        t[inp.dataset.f] = v;
-        if(t.end <= t.start) t.end = t.start + 10;
-        save(); renderList(); updateNow();
+      inp.onchange=()=>{
+        const v=parseFloat(inp.value);
+        if(isNaN(v)){inp.value=t[inp.dataset.f]||0;return;}
+        t[inp.dataset.f]=Math.max(0,Math.min(30,v));
+        if((t.end||30)<=(t.start||0))t.end=Math.min(30,(t.start||0)+5);
+        save();renderList();updateNow();
       };
     });
     list.appendChild(card);
   });
 }
-function escapeHtml(s){ return String(s||"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-function trackAction(i, act){
-  const t = tracks[i];
-  if(act==="play"){ buildOrder(i); playChorus(i); window.scrollTo({top:0,behavior:"smooth"}); }
-  else if(act==="preview"){
-    if(!playerReady){ setMsg("プレイヤーの準備中です"); return; }
-    current = i; mode = "preview";
-    player.loadVideoById({videoId:t.id, startSeconds:0});
-    player.setVolume(settings.vol); player.playVideo();
-    updateNow(); renderList(); window.scrollTo({top:0,behavior:"smooth"});
-    setMsg("プレビュー中です。サビの始まりで「現在の位置を開始に」、終わりで「現在の位置を終了に」を押してください");
-  }
-  else if(act==="setStart" || act==="setEnd"){
-    if(!playerReady || current!==i){ setMsg("先にこの曲をプレビュー再生してください"); return; }
-    const pos = Math.round(player.getCurrentTime());
-    if(act==="setStart") t.start = pos; else t.end = pos;
-    if(t.end <= t.start) t.end = t.start + 10;
-    save(); renderList(); updateNow();
-    setMsg("サビ " + fmt(t.start) + "〜" + fmt(t.end) + " に設定しました");
-  }
-  else if(act==="up" && i>0){ [tracks[i-1],tracks[i]]=[tracks[i],tracks[i-1]]; if(current===i)current--; else if(current===i-1)current++; save(); renderList(); }
-  else if(act==="down" && i<tracks.length-1){ [tracks[i+1],tracks[i]]=[tracks[i],tracks[i+1]]; if(current===i)current++; else if(current===i+1)current--; save(); renderList(); }
+function trackAction(i,act){
+  if(act==="play"){buildOrder(i);playTrack(i);window.scrollTo({top:0,behavior:"smooth"});}
+  else if(act==="up"&&i>0){[tracks[i-1],tracks[i]]=[tracks[i],tracks[i-1]];save();renderList();}
+  else if(act==="down"&&i<tracks.length-1){[tracks[i+1],tracks[i]]=[tracks[i],tracks[i+1]];save();renderList();}
   else if(act==="del"){
-    if(!confirm("「" + t.title + "」を削除しますか？")) return;
-    tracks.splice(i,1); if(current===i){ stopAll(); current=-1; }
-    save(); renderList(); updateNow();
+    if(!confirm("「"+tracks[i].title+"」を削除しますか？"))return;
+    tracks.splice(i,1);save();renderList();
   }
 }
-
-/* ---------- add ---------- */
-$("addBtn").onclick = async () => {
-  const url = $("urlInput").value;
-  const id = videoIdFromUrl(url);
-  if(!id){ setMsg("YouTubeのURLを読み取れませんでした"); return; }
-  setMsg("曲情報を取得中…");
-  let title = "YouTube動画 " + id, artist = "";
-  try{
-    const r = await fetch("https://www.youtube.com/oembed?url=" + encodeURIComponent("https://www.youtube.com/watch?v="+id) + "&format=json");
-    if(r.ok){ const d = await r.json(); title = d.title || title; artist = d.author_name || ""; }
-  }catch(e){}
-  tracks.push({id, title, artist, start:60, end:90});
-  $("urlInput").value = "";
-  save(); renderList();
-  setMsg("追加しました。プレビューでサビ区間を設定してください（初期値は1:00〜1:30です）");
+$("searchBtn").onclick=()=>{
+  const q=$("searchInput").value.trim();
+  if(!q){setMsg("曲名やアーティスト名を入力してください");return;}
+  setMsg("検索中…");
+  const cb="itunesCb"+Date.now();
+  window[cb]=data=>{
+    delete window[cb];
+    const box=$("results");box.innerHTML="";
+    const items=(data.results||[]).filter(r=>r.previewUrl).slice(0,10);
+    if(!items.length){setMsg("試聴できる曲が見つかりませんでした");return;}
+    setMsg("");
+    items.forEach(r=>{
+      const div=document.createElement("div");
+      div.className="result";
+      div.innerHTML='<div class="title">'+esc(r.trackName)+'</div><div class="small">'+esc(r.artistName)+'</div>';
+      const btn=document.createElement("button");
+      btn.textContent="追加";btn.className="on";btn.style.marginTop="8px";
+      btn.onclick=()=>{
+        tracks.push({title:r.trackName,artist:r.artistName,url:r.previewUrl,art:r.artworkUrl100||"",start:0,end:30});
+        save();renderList();setMsg("「"+r.trackName+"」を追加しました");
+      };
+      div.appendChild(btn);box.appendChild(div);
+    });
+  };
+  const s=document.createElement("script");
+  s.src="https://itunes.apple.com/search?term="+encodeURIComponent(q)+"&country=JP&media=music&entity=song&limit=20&callback="+cb;
+  s.onerror=()=>setMsg("検索できませんでした。通信環境を確認してください");
+  document.head.appendChild(s);
 };
-
-/* ---------- share ---------- */
-$("shareBtn").onclick = async () => {
-  const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(tracks)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
-  const link = location.origin + location.pathname + "#p=" + encoded;
-  try{ await navigator.clipboard.writeText(link); setMsg("プレイリスト付きリンクをコピーしました"); }
-  catch(e){ prompt("このリンクをコピーしてください", link); }
+$("shareBtn").onclick=async()=>{
+  const encoded=btoa(unescape(encodeURIComponent(JSON.stringify(tracks)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  const link=location.origin+location.pathname+"#p="+encoded;
+  try{await navigator.clipboard.writeText(link);setMsg("プレイリスト付きリンクをコピーしました");}
+  catch(e){prompt("このリンクをコピーしてください",link);}
 };
-
-syncSettingButtons();
-renderList();
-updateNow();
-setStatus("準備中…");
+syncButtons();renderList();updateNow();
 </script>
 </body>
 </html>
