@@ -85,13 +85,23 @@ const CATALOG=[{"title":"Brand New","artist":"Mrs. GREEN APPLE","url":"https://a
 let tracks=loadTracks(), settings=loadSettings();
 let current=-1, order=[], orderPos=0;
 const audio=$("audio");
-function loadTracks(){
+function tracksFromHash(){
   try{
     if(location.hash.startsWith("#p=")){
-      const d=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3).replace(/-/g,"+").replace(/_/g,"/")))));
+      let b=location.hash.slice(3).replace(/-/g,"+").replace(/_/g,"/");
+      while(b.length%4)b+="=";
+      const d=JSON.parse(decodeURIComponent(escape(atob(b))));
       if(Array.isArray(d)&&d.length)return d;
     }
   }catch(e){}
+  return null;
+}
+window.addEventListener("hashchange",()=>{
+  const d=tracksFromHash();
+  if(d){tracks=d;current=-1;save();renderList();updateNow();setMsg("リンクのプレイリストを読み込みました");}
+});
+function loadTracks(){
+  const h=tracksFromHash();if(h)return h;
   try{const d=JSON.parse(localStorage.getItem("previewTracks")||"null");if(Array.isArray(d))return d;}catch(e){}
   return PRESET.slice();
 }
