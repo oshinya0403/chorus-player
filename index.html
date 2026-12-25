@@ -85,6 +85,7 @@ const CATALOG=[{"title":"Brand New","artist":"Mrs. GREEN APPLE","url":"https://a
 let tracks=loadTracks(), settings=loadSettings();
 let current=-1, order=[], orderPos=0;
 const audio=$("audio");
+const PRESETS={xmas:[{"title":"クリスマスイブ","artist":"優里","url":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/1f/95/3b/1f953b88-4a9d-df5d-3543-8b507387c85f/mzaf_2127526209201781133.plus.aac.p.m4a","start":0,"end":30},{"title":"Can't Wait 'Til Christmas","artist":"宇多田ヒカル","url":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/72/cb/f9/72cbf98a-fe89-a865-2ef2-35f542b833a4/mzaf_17069496102115880683.plus.aac.p.m4a","start":0,"end":30},{"title":"メニークリスマス","artist":"Tani Yuuki","url":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/7b/b5/06/7bb506cd-d5ca-2f96-4a95-d9f1a537c8f2/mzaf_11341774995407388058.plus.aac.p.m4a","start":0,"end":30},{"title":"ライラック","artist":"Mrs. GREEN APPLE","url":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0a/c4/5d/0ac45d4d-62ad-9609-4528-78c849392f49/mzaf_15781851599354670952.plus.aac.p.m4a","start":0,"end":30},{"title":"Yes! 東京 (feat. SUPER★DRAGON, Sakurashimeji, ONE N' ONLY, BUDDiiS, ICEx & Lienel)","artist":"EBiDAN (恵比寿学園男子部), 超特急, M!LK & 原因は自分にある。","url":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e2/cf/9f/e2cf9fff-f89a-b83d-95d6-0d0fbc69279d/mzaf_17741390110945722224.plus.aac.p.m4a","start":0,"end":30},{"title":"夜の踊り子","artist":"サカナクション","url":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/31/fb/b6/31fbb6a4-fdf5-ccc8-4f0e-66f3c80a86b8/mzaf_11721715037408230584.plus.aac.p.m4a","start":0,"end":30},{"title":"カリスマックス","artist":"Snow Man","url":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/3a/25/a1/3a25a18a-a0b0-ed7c-ab6f-41bfade43e59/mzaf_535155992320896176.plus.aac.p.m4a","start":0,"end":30},{"title":"マツケンサンバⅡ","artist":"松平健","url":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/09/25/6f/09256f0b-b92a-648e-3ef5-11a5cadcc2b1/mzaf_12328732357939578504.plus.aac.p.m4a","start":0,"end":30},{"title":"ともに","artist":"WANIMA","url":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/17/25/df/1725df68-602a-1a9c-0e23-0fc4a8e44435/mzaf_11760469224648829264.plus.aac.p.m4a","start":0,"end":30}]};
 function tracksFromHash(){
   try{
     const m=location.hash.match(/#p=([^&]+)/)||location.search.match(/[?&]p=([^&]+)/);
@@ -102,6 +103,7 @@ window.addEventListener("hashchange",()=>{
   if(d){tracks=d;current=-1;save();renderList();updateNow();setMsg("リンクのプレイリストを読み込みました");}
 });
 function loadTracks(){
+  const pm=location.search.match(/[?&]preset=([a-z]+)/);if(pm&&PRESETS[pm[1]])return PRESETS[pm[1]].slice();
   const h=tracksFromHash();if(h)return h;
   try{const d=JSON.parse(localStorage.getItem("previewTracks")||"null");if(Array.isArray(d))return d;}catch(e){}
   return PRESET.slice();
